@@ -18,6 +18,8 @@ from ortools.sat.python import cp_model
 import math
 import random
 
+from solverUtils import solveOrRaise, validateSchedulingInputs
+
 
 def numberOfConcurrentMeetings(gMin, n):
     return math.ceil(n / gMin)
@@ -49,6 +51,8 @@ def generateRandomSpecificT(n, m, d):
 
 
 def maximizeNewPeople(specificT, people, meetings, days, gMin, gMax, printOutput = False, returnTime = True, returnAllValues = False):
+    validateSchedulingInputs(specificT, people, meetings, days, gMin, gMax)
+
     n = people
     m = meetings
     d = days
@@ -125,7 +129,7 @@ def maximizeNewPeople(specificT, people, meetings, days, gMin, gMax, printOutput
     model.Maximize(
         sum(aHasMetB[i, j] for i in all_people for j in range(i + 1, people, 1)))
     solver = cp_model.CpSolver()
-    solver.Solve(model)
+    solveOrRaise(solver, model)
 
     if printOutput:
         # Print who has met whom
